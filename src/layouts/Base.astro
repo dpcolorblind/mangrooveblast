@@ -1,0 +1,52 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import GLCanvas from '../components/GLCanvas.astro';
+import InkFilters from '../components/InkFilters.astro';
+import Header from '../components/Header.astro';
+import Cursor from '../components/Cursor.astro';
+import { site } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  page: 'home' | 'project';
+}
+const { title, description = site.description, page } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, web designer`;
+---
+
+<!doctype html>
+<html lang="en" data-page={page} transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Apply the saved light/dark choice before the page paints. -->
+    <script is:inline>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    </script>
+    <!-- Astro's page router. Lets the WebGL canvas survive page changes. -->
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <InkFilters />
+    <GLCanvas />
+    <Header />
+    <Cursor />
+
+    <main>
+      <slot />
+    </main>
+
+    <slot name="after" />
+
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

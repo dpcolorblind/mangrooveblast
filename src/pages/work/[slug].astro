@@ -1,0 +1,133 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects, type Project } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props as { project: Project };
+// Image grid rows from the Figma "Project Detail" frame. Gray boxes are placeholders
+// until the real screens are added.
+const rows: Array<'split' | 'full'> = ['split', 'full', 'split'];
+---
+
+<Base page="project" title={project.title} description={project.overview}>
+  <article class="project">
+    <!-- Left column: stays in place while the right column scrolls. -->
+    <aside class="side">
+      <div class="side-inner">
+        <section class="block">
+          <h1 class="ink" data-reveal>Overview</h1>
+          <p class="ink" data-reveal>{project.overview}</p>
+        </section>
+        <section class="block">
+          <h2 class="ink" data-reveal>What I did</h2>
+          <p class="ink" data-reveal>{project.whatIDid}</p>
+        </section>
+        <a class="back ink-sm" href="/" data-reveal>
+          <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true">
+            <path d="M15 7H1.6M7 1.2 1.2 7 7 12.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Back to home</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Right column -->
+    <div class="content">
+      <!-- The card from the homepage lands here. data-gl-hero marks the landing spot. -->
+      <div class="hero" style={`--card-bg:${project.color}`}>
+        <img src={project.image} alt={`${project.title}`} data-gl="hero" data-gl-hero width="800" height="600" loading="eager" />
+      </div>
+      <p class="intro-text ink" data-reveal>{project.intro}</p>
+
+      {rows.map((row) => (
+        <div class:list={['row', row]} data-reveal>
+          {row === 'split' ? (
+            <>
+              <div class="shot narrow" role="img" aria-label="Image placeholder" />
+              <div class="shot wide" role="img" aria-label="Image placeholder" />
+            </>
+          ) : (
+            <div class="shot" role="img" aria-label="Image placeholder" />
+          )}
+        </div>
+      ))}
+    </div>
+  </article>
+
+  <footer class="site-footer" slot="after">
+    <p class="ink-sm">Made in the Philippines © 2026 Ian Mangubat</p>
+  </footer>
+</Base>
+
+<style>
+  /* Figma: left column 458px at x=164, right column 547px at x=730, both from y=166. */
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 458px) minmax(0, 547px);
+    justify-content: center;
+    column-gap: clamp(40px, 7.5vw, 108px);
+    padding: 166px var(--pad) 120px;
+  }
+
+  .side { position: relative; }
+  .side-inner {
+    position: sticky;
+    top: 166px;
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+  }
+  .block { display: flex; flex-direction: column; gap: 10px; }
+  h1, h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 39px;
+  }
+  .block p,
+  .intro-text {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    align-self: flex-start;
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.6;
+    text-decoration: none;
+  }
+  .back svg { transition: transform 200ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .back:hover svg { transform: translateX(-4px); }
+  }
+
+  .content { display: flex; flex-direction: column; gap: 50px; }
+  .hero {
+    aspect-ratio: 547 / 295;
+    background: var(--card-bg);
+  }
+  :global(html.gl-on) .hero { background: transparent; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; }
+
+  .row { display: flex; gap: 20px; }
+  .shot { flex: 1; height: 334px; background: var(--placeholder); transition: background-color 400ms ease; }
+  .shot.narrow { flex: 0 0 37%; }
+
+  @media (max-width: 900px) {
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 48px;
+      padding-top: 96px;
+    }
+    .side-inner { position: static; }
+    .shot { height: 56vw; max-height: 334px; }
+  }
+</style>

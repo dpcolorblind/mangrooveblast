@@ -1,0 +1,115 @@
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource/lato/400.css';
+
+/* Colors and type from the Figma file (Mangrooveblast 2027 Portfolio Update). */
+:root {
+  --bg: #f5f5f5;
+  --bg-fade: #ffffff; /* the bottom of the page fades to this (Figma "Overlay") */
+  --ink: #000000;
+  --muted: #5b5b5b;
+  --accent: #0073ff;
+  --placeholder: #d9d9d9;
+  --toggle: #e9e3e3;
+  --toggle-knob: #ffffff;
+  --select: #0d99ff; /* Figma selection blue, for the email box */
+  --pad: 40px;
+  --serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Lato', system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  --bg: #121212;
+  --bg-fade: #050505;
+  --ink: #f2f0ec;
+  --muted: #a3a09a;
+  --accent: #4d9bff;
+  --placeholder: #262626;
+  --toggle: #2a2a2a;
+  --toggle-knob: #3d3d3d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 400ms ease, color 400ms ease;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  /* Figma "Overlay": the lower part of the page fades from the page color to white. */
+  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) 52%, var(--bg-fade) 92%);
+  background-attachment: fixed;
+}
+
+/* The homepage is one screen: the strip takes the wheel instead of the page. */
+html[data-page='home'],
+html[data-page='home'] body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+html[data-page='home'].lenis, html[data-page='home'].lenis body { height: 100%; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Printed-ink look from nithinaruswamy.com (#tx-press, defined in InkFilters.astro).
+   Small text uses a lighter version so it stays sharp. */
+.ink { filter: url(#tx-press); }
+.ink-sm { filter: url(#tx-press-sm); }
+
+/* The WebGL canvas covers the page but lets every click through. Its planes sit where
+   the hidden <img data-gl> tags are, so they never cover text. */
+.gl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+main, .site-header, .site-footer { position: relative; z-index: 2; }
+
+/* When WebGL is running, the HTML images are hidden and drawn by the canvas instead.
+   Without WebGL (or in the Stacki editor) they show as normal images. */
+html.gl-on img[data-gl] { opacity: 0; }
+
+/* Split text (letters rise in) */
+.split-line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.split-char { display: inline-block; will-change: transform; }
+
+/* Footer */
+.site-footer {
+  padding: 0 var(--pad) 48px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.site-footer p { margin: 0; }
+
+@media (max-width: 760px) {
+  :root { --pad: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { transition: none; }
+}

@@ -1,0 +1,7 @@
+---
+// The single full-screen WebGL canvas that draws every [data-gl] image.
+// It persists across page changes so the page transition can fly a card
+// from the homepage strip onto the project page.
+---
+
+<canvas class="gl-canvas" aria-hidden="true" transition:persist="gl-canvas"></canvas>

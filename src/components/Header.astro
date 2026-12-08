@@ -1,0 +1,151 @@
+---
+// Header from the Figma file: email on the left, sun/moon toggle on the right.
+// Clicking the email copies it. A Figma-style selection box (from nithinaruswamy.com)
+// shows on hover with the box's size, and says "Email copied" after a click.
+import { site } from '../data/site';
+---
+
+<header class="site-header">
+  <button class="email" type="button" data-copy-email={site.email} aria-label={`Copy my email address, ${site.email}`}>
+    <svg class="email-icon" width="16" height="12.5" viewBox="0 0 16 12.5" aria-hidden="true">
+      <rect x="0.75" y="0.75" width="14.5" height="11" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <path d="M1.4 1.6 8 6.9l6.6-5.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    </svg>
+    <span class="email-text ink-sm">{site.email}</span>
+    <span class="select-box" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+      <span class="select-tag" data-copy-tag></span>
+    </span>
+    <span class="sr-only" role="status" data-copy-status></span>
+  </button>
+
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="false">
+    <span class="knob" aria-hidden="true"></span>
+    <span class="t-icon t-sun" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 12 12">
+        <circle cx="6" cy="6" r="2.4" fill="currentColor" />
+        <g stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+          <path d="M6 .7v1.2M6 10.1v1.2M.7 6h1.2M10.1 6h1.2M2.25 2.25l.85.85M8.9 8.9l.85.85M2.25 9.75l.85-.85M8.9 3.1l.85-.85" />
+        </g>
+      </svg>
+    </span>
+    <span class="t-icon t-moon" aria-hidden="true">
+      <svg width="11" height="12" viewBox="0 0 11 12">
+        <path d="M9.9 8.6A5.4 5.4 0 0 1 4.3.6a5.6 5.6 0 1 0 5.6 8Z" fill="currentColor" />
+      </svg>
+    </span>
+  </button>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 24px var(--pad) 0;
+    pointer-events: none;
+  }
+  .site-header > * { pointer-events: auto; }
+
+  /* Email + Figma-style selection box */
+  .email {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--serif);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .email-icon { color: var(--accent); flex: none; }
+  .select-box {
+    position: absolute;
+    inset: -5px -7px;
+    border: 1px solid var(--select);
+    opacity: 0;
+    transform: scale(0.98);
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    pointer-events: none;
+  }
+  .select-box i {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border: 1px solid var(--select);
+  }
+  .select-box i:nth-child(1) { left: -3.5px; top: -3.5px; }
+  .select-box i:nth-child(2) { right: -3.5px; top: -3.5px; }
+  .select-box i:nth-child(3) { left: -3.5px; bottom: -3.5px; }
+  .select-box i:nth-child(4) { right: -3.5px; bottom: -3.5px; }
+  .select-tag {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    margin-top: 7px;
+    transform: translateX(-50%);
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--select);
+    color: #fff;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 9px;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .email:hover .select-box { opacity: 1; transform: none; }
+  }
+  .email:focus-visible { outline: none; }
+  .email:focus-visible .select-box,
+  .email.is-copied .select-box { opacity: 1; transform: none; }
+  .email:active .email-text { transform: scale(0.98); }
+  .email-text { transition: transform 120ms var(--ease-out); }
+
+  /* Sun / moon toggle */
+  .theme-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 20px;
+    padding: 0 0 0 0;
+    border: 0;
+    border-radius: 100px;
+    background: var(--toggle);
+    cursor: pointer;
+    transition: background-color 400ms ease, transform 160ms var(--ease-out);
+  }
+  .theme-toggle:active { transform: scale(0.96); }
+  .knob {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 29px;
+    height: 20px;
+    border-radius: 100px;
+    background: var(--toggle-knob);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+    transition: transform 300ms var(--ease-in-out), background-color 400ms ease;
+  }
+  .t-icon { position: relative; display: grid; place-items: center; height: 20px; transition: color 300ms ease; }
+  .t-sun { width: 29px; color: #a8b81c; }
+  .t-moon { width: 19px; margin-right: 8px; color: #b9b2b2; }
+  :global(html[data-theme='dark']) .knob { transform: translateX(32px); width: 27px; }
+  :global(html[data-theme='dark']) .t-sun { color: #6d6d6d; }
+  :global(html[data-theme='dark']) .t-moon { color: #f2f0ec; }
+
+  @media (max-width: 760px) {
+    .site-header { padding-top: 18px; }
+  }
+</style>

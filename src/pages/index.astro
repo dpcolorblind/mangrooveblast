@@ -1,0 +1,198 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, projects } from '../data/site';
+---
+
+<Base page="home">
+  <div class="home">
+    <!-- Photos that follow the cursor while it's over "Ian." (scripts/name-photos.ts) -->
+    <div class="name-photos" aria-hidden="true">
+      {site.photos.map((photo, i) => (
+        <figure class={`photo photo-${i + 1}`}>
+          <img src={photo.src} alt="" width="600" height="780" loading="eager" decoding="async" />
+        </figure>
+      ))}
+    </div>
+
+    <section class="intro">
+      <h1 class="ink" data-reveal>
+        Hi, I'm <span class="name-trigger" data-name-trigger tabindex="0">Ian.</span>
+      </h1>
+      <p class="ink" data-reveal>
+        <span class="accent">Web designer</span>, 10+ years shipping work. Now making things move with Lottie, and
+        figuring out how to use AI without making slop
+      </p>
+    </section>
+
+    <section class="strip-wrap" aria-label="Projects">
+      <div class="grid-floor" aria-hidden="true"></div>
+      <div class="strip" data-strip>
+        {projects.map((project, i) => (
+          <a class="card" href={`/work/${project.slug}/`} data-gl-link data-strip-card style={`--card-bg:${project.color}`}>
+            <img
+              src={project.image}
+              alt=""
+              data-gl="card"
+              width="800"
+              height="600"
+              loading="eager"
+              decoding="async"
+              draggable="false"
+            />
+            <span class="sr-only">{project.title}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <footer class="home-footer">
+      <p class="ink-sm">Made in the Philippines © 2026 {site.name}</p>
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .home {
+    --card-w: clamp(220px, 27.8vw, 400px);
+    --card-h: calc(var(--card-w) * 0.75);
+    --card-gap: calc(var(--card-w) * 0.2125);
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  /* Intro, centered 610px column (Figma: 40px / 24px Fraunces) */
+  .intro {
+    position: relative;
+    z-index: 2;
+    width: min(610px, calc(100% - var(--pad) * 2));
+    margin: 0 auto;
+    padding-top: clamp(72px, 8.5svh, 87px);
+  }
+  h1 {
+    margin: 0 0 1px;
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 69px;
+  }
+  .intro p {
+    margin: 0;
+    font-size: 24px;
+    line-height: 39px;
+  }
+  .accent { color: var(--accent); }
+  .name-trigger { display: inline-block; outline-offset: 4px; }
+
+  /* Project strip */
+  .strip-wrap {
+    position: relative;
+    touch-action: none;
+    margin-top: clamp(32px, 8.6svh, 88px);
+    height: var(--card-h);
+    flex: none;
+  }
+  .strip {
+    position: relative;
+    height: 100%;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--card-w);
+    height: var(--card-h);
+    background: var(--card-bg);
+    will-change: transform;
+    -webkit-user-drag: none;
+  }
+  :global(html.gl-on) .card { background: transparent; pointer-events: none; }
+  :global(html.gl-on) .strip-wrap { cursor: grab; }
+  .card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+  /* Jesper Landberg's perspective grid floor, dark mode only */
+  .grid-floor {
+    position: absolute;
+    left: -50vw;
+    right: -50vw;
+    top: 40%;
+    height: 70svh;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.09) 1px, transparent 1px);
+    background-size: 72px 72px;
+    transform: perspective(520px) rotateX(72deg);
+    transform-origin: 50% 0;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 55%, transparent 100%);
+    opacity: 0;
+    transition: opacity 500ms ease;
+    pointer-events: none;
+  }
+  :global(html[data-theme='dark']) .grid-floor { opacity: 1; }
+
+  .home-footer {
+    margin-top: auto;
+    padding: 0 var(--pad) clamp(28px, 6.8svh, 70px);
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.6;
+    position: relative;
+    z-index: 2;
+  }
+  .home-footer p { margin: 0; }
+
+  /* Hover photos */
+  .name-photos {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .photo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 92px;
+    height: 122px;
+    margin: 0;
+    padding: 4px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+    transition: opacity 180ms ease, transform 420ms var(--ease-out);
+    overflow: hidden;
+  }
+  .photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); transition: transform 600ms var(--ease-out); }
+  .photo-1 { --x: -34px; --y: -10px; --r: -9deg; }
+  .photo-2 { --x: 30px; --y: -16px; --r: 6deg; transition-delay: 40ms; }
+  .name-photos.is-on .photo {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1);
+  }
+  .name-photos.is-on .photo img { transform: scale(1); }
+
+  @media (max-width: 760px) {
+    .home { --card-w: min(68vw, 300px); }
+    .strip-wrap { margin-top: auto; }
+    h1 { font-size: 32px; line-height: 1.5; }
+    .intro p { font-size: 19px; line-height: 1.6; }
+    .photo { width: 74px; height: 98px; }
+  }
+  @media (max-height: 640px) {
+    .intro p { font-size: 20px; line-height: 1.55; }
+  }
+  @media (width < 64rem) {
+    .home-footer {
+      padding-top: 0;
+      margin-top: auto;
+      overflow: visible;
+      display: none;
+    }
+  }
+</style>

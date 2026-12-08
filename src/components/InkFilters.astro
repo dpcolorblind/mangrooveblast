@@ -1,0 +1,27 @@
+---
+// SVG filters for the printed-ink text look, borrowed from nithinaruswamy.com.
+// tx-press: roughens letter edges (turbulence + displacement) and knocks out fine
+// specks (noise used as a mask), like letterpress ink. Used through the .ink class.
+// tx-press-sm: the same with less roughness, for text under ~15px.
+---
+
+<svg class="ink-filters" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="tx-press" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="9" result="p-wobble" />
+    <feDisplacementMap in="SourceGraphic" in2="p-wobble" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="p-edges" />
+    <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="p-noise" />
+    <feColorMatrix in="p-noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.1 0 0 0 1.495" result="p-specks" />
+    <feComposite in="p-edges" in2="p-specks" operator="in" />
+  </filter>
+  <filter id="tx-press-sm" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="9" result="s-wobble" />
+    <feDisplacementMap in="SourceGraphic" in2="s-wobble" scale="0.7" xChannelSelector="R" yChannelSelector="G" result="s-edges" />
+    <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" result="s-noise" />
+    <feColorMatrix in="s-noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.8 0 0 0 1.45" result="s-specks" />
+    <feComposite in="s-edges" in2="s-specks" operator="in" />
+  </filter>
+</svg>
+
+<style>
+  .ink-filters { position: absolute; width: 0; height: 0; overflow: hidden; }
+</style>
