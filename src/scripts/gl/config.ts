@@ -1,4 +1,7 @@
 // Turn effects on or off and tune them here.
+
+/** True on touch screens without a mouse (phones, tablets). */
+export const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 export const config = {
   effects: {
     stripCurve: true, // project strip curves like the inside of a cylinder (jesperlandberg.com)
@@ -25,6 +28,15 @@ export const config = {
     edgeWave: 9, // px the card's edges bend near the cursor (0 = straight edges)
     edgeFrequency: 14, // waves across the card
     edgeSpeed: 4, // how fast the edge waves travel
+  },
+
+  // Phones and tablets (touch screens, no mouse). Settings that keep them smooth.
+  touch: {
+    maxPixelRatio: 1.5, // WebGL resolution cap (desktop uses 2); higher = sharper but slower
+    antialias: false, // smoothing of plane edges; costs a lot on phones
+    glProjectShots: false, // false = project page videos/images show as normal HTML (they play reliably on iPhone)
+    dragEase: 0.35, // how tightly the strip follows your finger while dragging (desktop uses strip.ease)
+    flick: 12, // how far the strip keeps gliding after you let go of a fast swipe (0 = stops at your finger)
   },
 
   transition: {

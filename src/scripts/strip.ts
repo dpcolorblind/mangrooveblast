@@ -2,7 +2,7 @@
 // (wheel or trackpad) or drag, and drifts slowly on its own when nobody touches it.
 // It moves the real <a> cards; WebGL draws them curved (see gl/shaders.ts).
 import { gsap } from 'gsap';
-import { config } from './gl/config';
+import { config, isTouch } from './gl/config';
 import type { GLApp } from './gl/App';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -73,7 +73,9 @@ export function initStrip(app: GLApp | null, focusSlug?: string) {
       target -= cfg.autoplay * dt * ramp;
     }
     const prev = offset;
-    const k = 1 - Math.pow(1 - cfg.ease, dt * 60);
+    // On touch screens the strip follows the finger closely while dragging.
+    const ease = isTouch && dragging ? config.touch.dragEase : cfg.ease;
+    const k = 1 - Math.pow(1 - ease, dt * 60);
     offset += (target - offset) * k;
     if (app) app.speed = (offset - prev) / (dt * 60 || 1);
     place();
@@ -98,6 +100,9 @@ export function initStrip(app: GLApp | null, focusSlug?: string) {
   let startTarget = 0;
   let moved = 0;
   let pointerId = -1;
+  let lastX = 0;
+  let lastT = 0;
+  let velocity = 0; // finger speed in px per frame, for the flick after release
   const onDown = (e: PointerEvent) => {
     if (paused || pointerId !== -1 || (e.pointerType === 'mouse' && e.button !== 0)) return;
     pointerId = e.pointerId;
@@ -105,6 +110,9 @@ export function initStrip(app: GLApp | null, focusSlug?: string) {
     moved = 0;
     startX = e.clientX;
     startTarget = target;
+    lastX = e.clientX;
+    lastT = e.timeStamp;
+    velocity = 0;
     idle = 0;
     wrap.setPointerCapture(e.pointerId);
   };
@@ -113,6 +121,10 @@ export function initStrip(app: GLApp | null, focusSlug?: string) {
     const dx = e.clientX - startX;
     moved = Math.max(moved, Math.abs(dx));
     target = startTarget + dx * 1.15;
+    const t = e.timeStamp - lastT;
+    if (t > 0) velocity = velocity * 0.5 + (((e.clientX - lastX) / t) * 16.7) * 0.5;
+    lastX = e.clientX;
+    lastT = e.timeStamp;
     idle = 0;
     if (app && moved > 6) app.hoverLocked = true;
   };
@@ -120,6 +132,8 @@ export function initStrip(app: GLApp | null, focusSlug?: string) {
     if (e.pointerId !== pointerId) return;
     pointerId = -1;
     dragging = false;
+    // A fast swipe keeps gliding (ignored if the finger stopped before lifting).
+    if (isTouch && e.timeStamp - lastT < 80) target += velocity * config.touch.flick;
     if (app) app.hoverLocked = false;
     // A tap (not a drag) on the WebGL strip opens the card under the cursor.
     if (moved < 6 && app && document.documentElement.classList.contains('gl-on')) {

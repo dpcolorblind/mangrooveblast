@@ -24,7 +24,7 @@ export function initProjectVideos() {
         if (e.isIntersecting) v.play().catch(() => {});
         else v.pause();
       },
-      { threshold: 0.25 },
+      { threshold: 0.25, rootMargin: '200px 0px' }, // start loading a little before it scrolls in
     );
     io.observe(v);
     observers.push(io);

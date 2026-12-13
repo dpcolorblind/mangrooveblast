@@ -1,7 +1,7 @@
 // The WebGL scene: one renderer on the persistent canvas, one plane per <img data-gl>.
 import * as THREE from 'three';
 import { gsap } from 'gsap';
-import { config } from './config';
+import { config, isTouch } from './config';
 import { Media } from './Media';
 
 const FOV = 35;
@@ -27,8 +27,9 @@ export class GLApp {
   private v = new THREE.Vector3();
 
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const antialias = isTouch ? config.touch.antialias : true;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? config.touch.maxPixelRatio : 2));
     this.renderer.setClearColor(0x000000, 0);
 
     this.resize();
@@ -72,7 +73,8 @@ export class GLApp {
       }
     }
     // Project page images and videos (.shot) get a plane too, so they ripple on hover.
-    document
+    // Not on touch screens: there is no hover, and iPhones won't play a hidden video.
+    if (!isTouch || config.touch.glProjectShots) document
       .querySelectorAll<HTMLImageElement | HTMLVideoElement>(
         '.project .content img.shot:not([data-gl]), .project .content video.shot:not([data-gl])',
       )
@@ -136,6 +138,7 @@ export class GLApp {
   }
 
   private updateHover() {
+    if (isTouch) return; // no cursor to hover with
     const hit = !this.hoverLocked && this.pointer.inside ? this.hitTest(this.pointer.x, this.pointer.y) : null;
     const next = hit?.media ?? null;
     if (next !== this.hovered) {
