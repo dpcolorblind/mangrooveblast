@@ -6,6 +6,11 @@ export const site = {
   title: 'Ian Mangubat | Web Designer, Webflow & AI',
   description:
     'Ian Mangubat is a web and graphic designer with 10+ years of experience, building sites with Webflow and AI for clients worldwide.',
+  // Link preview image for the homepage (project pages use their own card image).
+  shareImage: '/photos/ian-1.png',
+  shareImageAlt: 'Ian Mangubat, web and graphic designer',
+  // Profiles listed in search engines' structured data (sameAs). Add your LinkedIn, Dribbble etc.
+  profiles: [] as string[],
   // The two photos that appear when someone hovers "Ian". Replace the files in /public/photos.
   photos: [
     { src: '/photos/ian-1.png', alt: 'Ian on a forest trail' },
@@ -30,6 +35,9 @@ export type Project = {
   metaDescription: string;
   /** Alt text for the hero image on the project page. */
   alt: string;
+  /** No case study yet: the page shows "Still cooking", and is kept out of Google
+      (noindex, left out of the sitemap). Delete this line once the page has content. */
+  cooking?: boolean;
 };
 
 // Overviews written from the Figma file "Ian Mangubat - Portfolio Samples - Webflow Dev"
@@ -45,6 +53,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'house-of-plant-lovers',
+    cooking: true,
     metaTitle: 'House of Plant Lovers Magazine Website | Ian Mangubat',
     metaDescription: 'Homepage and article design for House of Plant Lovers, a plant care magazine with guides and DIY. Web design by Ian Mangubat, Webflow developer.',
     alt: 'House of Plant Lovers homepage with a featured plant story and weekly top-ten list', title: 'House of Plant Lovers', image: '/projects/house-of-plant-lovers.png', color: '#fffcf5', intro: '',
@@ -59,6 +68,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'moxie',
+    cooking: true,
     metaTitle: 'Moxie Super Foods Shop Homepage | Ian Mangubat',
     metaDescription: 'Ecommerce homepage for Moxie Super Foods, which sells mushroom coffee, elixirs and collagen. Web design by Ian Mangubat, Webflow developer.',
     alt: 'Moxie homepage featuring organic mushroom coffee and the product range with prices', title: 'Moxie', image: '/projects/moxie.png', color: '#ffffff', intro: '',
@@ -80,6 +90,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'william',
+    cooking: true,
     metaTitle: 'William Bill-Paying App UI Design | Ian Mangubat',
     metaDescription: 'App and website for William, which gathers household bills, sends reminders and lets you split payments. UI design by Ian Mangubat, Webflow developer.',
     alt: 'William app screens showing a household bill list and payment options', title: 'William', image: '/projects/william.png', color: '#1a4c8a', intro: '',
@@ -87,6 +98,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'westerdal',
+    cooking: true,
     metaTitle: 'Westerdal Wallpaper App UI Design | Ian Mangubat',
     metaDescription: 'Mobile app design for Westerdal, which turns photos from Instagram accounts into rotating phone wallpapers. UI design by Ian Mangubat, Webflow developer.',
     alt: 'Westerdal app screens for picking Instagram photos and building wallpaper playlists', title: 'Westerdal', image: '/projects/westerdal.png', color: '#e34046', intro: '',

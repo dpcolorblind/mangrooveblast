@@ -9,6 +9,7 @@
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 ---
 
-<!-- No case study yet: the layout shows the "Still cooking" line under the banner.
-     When the images or videos are ready, remove `cooking` and add them inside. -->
-<ProjectLayout slug="westerdal" cooking />
+<!-- No case study yet: `cooking: true` on this project in src/data/site.ts shows the
+     "Still cooking" line and keeps the page out of Google. When the images or videos are
+     ready, delete that line and add them inside <ProjectLayout>. -->
+<ProjectLayout slug="westerdal" />

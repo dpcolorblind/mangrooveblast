@@ -10,24 +10,48 @@ import { projects } from '../data/site';
 
 interface Props {
   slug: string;
-  /** No case study yet: show the "still cooking" line under the banner instead. */
-  cooking?: boolean;
 }
-const { slug, cooking = false } = Astro.props;
+const { slug } = Astro.props;
 // The line shown under the banner on projects that are still in progress.
 // Change it here once and every unfinished project page updates.
 const COOKING_TEXT = 'Still cooking';
 const project = projects.find((p) => p.slug === slug);
 if (!project) throw new Error(`No project "${slug}" in src/data/site.ts`);
+// No case study yet (`cooking: true` in src/data/site.ts): "Still cooking" line, kept out of Google.
+const cooking = !!project.cooking;
+
+// Structured data: this page is a piece of work made by Ian.
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: project.metaTitle.replace(/ \| .*$/, ''),
+  headline: project.title,
+  description: project.metaDescription,
+  abstract: project.overview,
+  url: new URL(`/work/${project.slug}/`, Astro.site).href,
+  image: new URL(project.image, Astro.site).href,
+  creator: { '@type': 'Person', '@id': 'https://www.mangrooveblast.com/#ian', name: 'Ian Mangubat' },
+};
 ---
 
-<Base page="project" title={project.title} fullTitle={project.metaTitle} description={project.metaDescription}>
+<Base
+  page="project"
+  title={project.title}
+  fullTitle={project.metaTitle}
+  description={project.metaDescription}
+  image={project.image}
+  imageAlt={project.alt}
+  noindex={cooking}
+  schema={cooking ? undefined : schema}
+>
   <article class="project">
     <!-- Left column: stays in place while the right column scrolls. -->
     <aside class="side">
       <div class="side-inner">
         <section class="block" data-text-lens>
-          <h1 class="ink" data-reveal>Overview</h1>
+          <!-- The page's main heading: the project name is read by Google and screen readers;
+               only "Overview" shows on screen. -->
+          <h1 class="ink" data-reveal><span class="sr-only">{project.title}: </span>Overview</h1>
           <p class="ink" data-reveal>{project.overview}</p>
         </section>
         <a class="back ink-sm" href="/" data-gl-back data-reveal>
@@ -56,11 +80,7 @@ if (!project) throw new Error(`No project "${slug}" in src/data/site.ts`);
       }
 
       <!-- This project's own layout (from src/pages/work/<slug>.astro) -->
-      <slot>
-        <img />
-        <section>
-        </section>
-      </slot>
+      <slot />
     </div>
   </article>
 
@@ -188,7 +208,7 @@ if (!project) throw new Error(`No project "${slug}" in src/data/site.ts`);
     .content :global(.shot) { height: 56vw; max-height: 334px; }
     .content :global(img.shot) { height: auto; max-height: none; }
     img {
-      background-image: url("/projects/riseball/Supreme 1.png");
+      background-image: url("/projects/riseball/supreme-1.jpg");
       width: 100%;
       height: auto;
     }

@@ -1,9 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site, projects } from '../data/site';
+
+// Structured data: tells search engines who this site is about.
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': 'https://www.mangrooveblast.com/#ian',
+      name: site.name,
+      jobTitle: 'Web Designer',
+      description: site.description,
+      url: 'https://www.mangrooveblast.com/',
+      email: `mailto:${site.email}`,
+      image: new URL(site.photos[0].src, Astro.site).href,
+      knowsAbout: ['Web design', 'Graphic design', 'Webflow', 'Lottie animation', 'UI design'],
+      ...(site.profiles.length ? { sameAs: site.profiles } : {}),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://www.mangrooveblast.com/#website',
+      name: `${site.name} portfolio`,
+      url: 'https://www.mangrooveblast.com/',
+      author: { '@id': 'https://www.mangrooveblast.com/#ian' },
+    },
+  ],
+};
 ---
 
-<Base page="home">
+<Base page="home" schema={schema}>
   <div class="home">
     <!-- Photos that follow the cursor while it's over "Ian." (scripts/name-photos.ts) -->
     <div class="name-photos" aria-hidden="true">

@@ -13,9 +13,29 @@ interface Props {
   fullTitle?: string;
   description?: string;
   page: 'home' | 'project';
+  /** Share image (link previews on LinkedIn, Slack, iMessage), a path in /public. */
+  image?: string;
+  /** Alt text for the share image. */
+  imageAlt?: string;
+  /** Keep this page out of Google (unfinished pages). */
+  noindex?: boolean;
+  /** Structured data for search engines (JSON-LD), added to the page head. */
+  schema?: Record<string, unknown>;
 }
-const { title, fullTitle, description = site.description, page } = Astro.props;
+const {
+  title,
+  fullTitle,
+  description = site.description,
+  page,
+  image = site.shareImage,
+  imageAlt = site.shareImageAlt,
+  noindex = false,
+  schema,
+} = Astro.props;
 const pageTitle = fullTitle ?? (title ? `${title} | ${site.name}` : site.title);
+// The one address Google should use for this page (always www, always ending in "/").
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
 ---
 
 <!doctype html>
@@ -25,6 +45,21 @@ const pageTitle = fullTitle ?? (title ? `${title} | ${site.name}` : site.title);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Link previews (LinkedIn, Slack, iMessage, X) -->
+    <meta property="og:type" content={page === 'home' ? 'website' : 'article'} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Dark mode is the default. Switch to light before the page paints if the
          visitor chose light last time. -->
