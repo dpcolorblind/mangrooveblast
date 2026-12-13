@@ -21,6 +21,13 @@ export const mediaVertex = /* glsl */ `
   uniform float uPulse;        // click ripple strength
   uniform float uPulseTime;    // ripple travel 0..1
 
+  // Hover (jesperlandberg.com): the card's surface and its edges wobble around the cursor
+  uniform vec2 uMouse;         // plane uv under the cursor
+  uniform float uHoverAmt;     // 0..1
+  uniform float uEdgeWave;     // px the edges move near the cursor
+  uniform float uEdgeFreq;     // wave count across the card
+  uniform float uEdgeSpeed;    // how fast the waves travel out from the cursor
+
   varying vec2 vUv;
 
   const float PI = 3.14159265;
@@ -44,6 +51,18 @@ export const mediaVertex = /* glsl */ `
     // Flight: bend like paper and curl the bottom edge.
     world.z += uBend * sin(uv.x * PI) * uPlaneSize.x * 0.16;
     world.z += uCurl * pow(1.0 - uv.y, 3.0) * uPlaneSize.y * 0.4;
+
+    // Hover: waves travel out from the cursor across the card. Every point moves along
+    // the line from the cursor, so the outline itself bends, not just the picture.
+    if (uHoverAmt > 0.001) {
+      vec2 p = (uv - uMouse) * uPlaneSize;              // px from the cursor
+      float d = length(p) / max(uPlaneSize.x, uPlaneSize.y);
+      vec2 dir = length(p) > 0.001 ? normalize(p) : vec2(0.0);
+      float wave = sin(d * uEdgeFreq - uTime * uEdgeSpeed) * exp(-d * 2.2);
+      float push = exp(-d * d * 9.0);                   // the card swells under the cursor
+      world.xy += dir * (wave * 0.6 + push * 0.4) * uEdgeWave * uHoverAmt;
+      world.z += (wave * 0.5 + push) * uEdgeWave * 1.6 * uHoverAmt;
+    }
 
     // Click pulse spreading out from the center.
     float d = distance(uv, vec2(0.5));

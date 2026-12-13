@@ -1,0 +1,63 @@
+---
+// Riseball project page. The left column, hero and intro line come from
+// ProjectLayout and src/data/site.ts. Everything below them is set here.
+//
+// Layout (from the Figma "Riseball" frame): one wide image, then two tall images side by side.
+// Images live in /public/projects/riseball/. To swap one, save the new file over it with the
+// same name, or change the `src` below. See "How to update the website" for the full guide.
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+---
+
+<ProjectLayout slug="riseball">
+  <div class="gallery">
+    <img
+      class="shot wide"
+      src="/projects/riseball/supreme-1.jpg"
+      alt="Riseball Supreme Bowl poster in a restaurant window, with more posters behind it"
+      width="2000"
+      height="1500"
+      loading="lazy"
+      data-reveal
+    />
+    <div class="pair" data-reveal>
+      <img
+        class="shot"
+        src="/projects/riseball/supreme-2.jpg"
+        alt="Riseball Supreme Bowl poster in a black frame on a concrete wall"
+        width="1280"
+        height="1811"
+        loading="lazy"
+      />
+      <img
+        class="shot"
+        src="/projects/riseball/loaded.jpg"
+        alt="Riseball Loaded Bowl posters laid out in an overlapping pattern"
+        width="1192"
+        height="1792"
+        loading="lazy"
+      />
+    </div>
+  </div>
+</ProjectLayout>
+
+<style>
+  .gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .wide {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  /* two tall images, same width and height */
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .pair img {
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+  }
+</style>

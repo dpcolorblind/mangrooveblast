@@ -22,6 +22,9 @@ export const config = {
     frequency: 36, // ring count
     speed: 5, // how fast the rings travel outward
     bulge: 0.14, // lens bulge under the cursor
+    edgeWave: 9, // px the card's edges bend near the cursor (0 = straight edges)
+    edgeFrequency: 14, // waves across the card
+    edgeSpeed: 4, // how fast the edge waves travel
   },
 
   transition: {

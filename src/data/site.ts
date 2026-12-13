@@ -18,29 +18,50 @@ export type Project = {
   image: string;
   /** Card background, shown while the image loads. */
   color: string;
+  /** The project page's Overview: 2-3 sentences about the project. */
   overview: string;
-  whatIDid: string;
-  /** Text under the hero image. */
+  /** Optional line under the hero image. Leave empty to hide it. */
   intro: string;
 };
 
-// PLACEHOLDER COPY: every overview, "What I did" and intro below is a stand-in.
-// Replace it with the real story for each project before launch.
-const placeholder = (name: string) => ({
-  overview: `Placeholder: one or two sentences on what ${name} is and who it's for.`,
-  whatIDid: `Placeholder: what you designed or built for ${name}, and who you worked with.`,
-  intro: `Placeholder: a short line introducing the work shown below.`,
-});
-
+// Overviews written from the Figma file "Ian Mangubat - Portfolio Samples - Webflow Dev"
+// (copy also kept in the Portfolio project as claude/case-studies.md).
 // Order = order in the strip (matches the Figma "Strips" frame).
 export const projects: Project[] = [
-  { slug: 'shipguy', title: 'Shipguy', image: '/projects/shipguy.png', color: '#213845', ...placeholder('Shipguy') },
-  { slug: 'house-of-plant-lovers', title: 'House of Plant Lovers', image: '/projects/house-of-plant-lovers.png', color: '#fffcf5', ...placeholder('House of Plant Lovers') },
-  { slug: 'bruce-superfood', title: 'Bruce Superfood', image: '/projects/bruce-superfood.png', color: '#cbdb2a', ...placeholder('Bruce Superfood') },
-  { slug: 'moxie', title: 'Moxie', image: '/projects/moxie.png', color: '#ffffff', ...placeholder('Moxie') },
-  { slug: 'legite', title: 'Legite', image: '/projects/legite.png', color: '#240562', ...placeholder('Legite') },
-  { slug: 'turnbull-built', title: 'Turnbull Built', image: '/projects/turnbull-built.png', color: '#c87532', ...placeholder('Turnbull Built') },
-  { slug: 'william', title: 'William', image: '/projects/william.png', color: '#1a4c8a', ...placeholder('William') },
-  { slug: 'westerdal', title: 'Westerdal', image: '/projects/westerdal.png', color: '#e34046', ...placeholder('Westerdal') },
-  { slug: 'riseball', title: 'Riseball', image: '/projects/riseball.png', color: '#cc3727', ...placeholder('Riseball') },
+  {
+    slug: 'shipguy', title: 'Shipguy', image: '/projects/shipguy.png', color: '#213845', intro: '',
+    overview: 'Shipguy is a marketplace for shipping big things: cars, boats, heavy equipment, freight and household moves. Carriers with spare truck space bid on each listing, and the customer picks the provider and the price. The homepage covers both sides, from listing an item to the load board, shipment alerts and mobile app carriers use to find work.',
+  },
+  {
+    slug: 'house-of-plant-lovers', title: 'House of Plant Lovers', image: '/projects/house-of-plant-lovers.png', color: '#fffcf5', intro: '',
+    overview: 'A plant magazine with six sections, from The Basics and Guides to DIY and Products We Love, plus a care app hosted by Plant Mom Vera. The homepage leads with a featured story and a weekly top-ten list. Each article opens with a table of contents, so a reader can jump straight to watering, placement or the FAQ.',
+  },
+  {
+    slug: 'bruce-superfood', title: 'Bruce Superfood', image: '/projects/bruce-superfood.png', color: '#cbdb2a', intro: '',
+    overview: "Bruce Super Convenience sells imported snacks you can't easily buy in Australia, from Kinder Cards to Reese's Puffs, out of a shop in Bruce, Canberra. The online store is for customers outside Canberra. You can browse by country, see the latest arrivals and get free shipping on orders over $99.",
+  },
+  {
+    slug: 'moxie', title: 'Moxie', image: '/projects/moxie.png', color: '#ffffff', intro: '',
+    overview: 'Moxie Super Foods sells mushroom coffee, elixirs, Black Lemon+aid and collagen. The homepage is a short path to the cart: the organic coffee first, then the range with prices and star ratings, customer reviews, and 10% off for joining the mailing list.',
+  },
+  {
+    slug: 'legite', title: 'Legite', image: '/projects/legite.png', color: '#240562', intro: '',
+    overview: "Every crypto trade can be a taxable event, which is easy to miss when you're filing alone. Legite pairs crypto investors with tax professionals who specialise in it. The page explains the problem, sets out three steps (sign up, a free 30-minute call, a personal tax plan) and ends by asking visitors to book that call.",
+  },
+  {
+    slug: 'turnbull-built', title: 'Turnbull Built', image: '/projects/turnbull-built.png', color: '#c87532', intro: '',
+    overview: 'Adam Turnbull has built custom homes in South Australia for over 30 years, and his company has won HIA awards for renovations, custom homes and townhouse developments. The homepage opens on finished homes, lists the awards, explains the design and build process, and ends with a call-back form.',
+  },
+  {
+    slug: 'william', title: 'William', image: '/projects/william.png', color: '#1a4c8a', intro: '',
+    overview: "William collects your household bills in one app and reminds you before each is due. Each bill can be paid now, scheduled, split into four weekly payments or shared with housemates. The project covers the app's main flow, from PIN login to payment receipt, and the website that explains it.",
+  },
+  {
+    slug: 'westerdal', title: 'Westerdal', image: '/projects/westerdal.png', color: '#e34046', intro: '',
+    overview: "InstaWallpaper sets photos from Instagram accounts as your phone wallpaper and rotates through them. You pick images from an account's grid, group them into playlists, star the ones that should play and drag to reorder them.",
+  },
+  {
+    slug: 'riseball', title: 'Riseball', image: '/projects/riseball.png', color: '#cc3727', intro: '',
+    overview: 'Riseball is a small eatery serving rice bowls in three sizes, Budget, Loaded and Supreme, each with chicken, pork or beef. The job was print: a poster for each bowl and a menu board, with prices, the free extra-spicy option and GrabFood ordering.',
+  },
 ];

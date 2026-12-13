@@ -17,17 +17,18 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, web designe
 ---
 
 <!doctype html>
-<html lang="en" data-page={page} transition:animate="none">
+<html lang="en" data-page={page} data-theme="dark" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- Apply the saved light/dark choice before the page paints. -->
+    <!-- Dark mode is the default. Switch to light before the page paints if the
+         visitor chose light last time. -->
     <script is:inline>
       try {
-        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (localStorage.getItem('theme') === 'light') delete document.documentElement.dataset.theme;
       } catch (e) {}
     </script>
     <!-- Astro's page router. Lets the WebGL canvas survive page changes. -->

@@ -1,46 +1,70 @@
 ---
-// Custom cursor from lucasmuro.com.au: a small circle that follows the mouse
-// and grows into a "View" circle over project cards. Logic in scripts/cursor.ts.
+// Custom cursor (after leeannpica.com): a small dot pinned to the pointer and an
+// outlined ring that chases it on a spring, stretching into an oval and turning toward
+// the direction you move. Over project cards the ring grows into a "View" circle
+// (from lucasmuro.com.au). Logic in scripts/cursor.ts.
 ---
 
-<div class="cursor is-hidden" aria-hidden="true" transition:persist="cursor"><span class="cursor-label">View</span></div>
+<div class="cursor" aria-hidden="true" transition:persist="cursor">
+  <div class="cursor-ring is-hidden"><span class="cursor-label">View</span></div>
+  <div class="cursor-dot is-hidden"></div>
+</div>
 
 <style>
-  .cursor {
+  .cursor { display: none; }
+  :global(html.has-cursor) .cursor { display: block; }
+
+  .cursor-ring,
+  .cursor-dot {
     position: fixed;
     top: 0;
     left: 0;
     z-index: 100;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #f4f1e9;
-    mix-blend-mode: difference;
     pointer-events: none;
-    display: none;
-    transform: translate3d(-100px, -100px, 0);
-    place-items: center;
-    transition: width 0.35s var(--ease-out), height 0.35s var(--ease-out), opacity 0.2s ease;
     will-change: transform;
+    transition: opacity 0.2s ease;
   }
-  :global(html.has-cursor) .cursor { display: grid; }
-  .cursor.is-hidden { opacity: 0; }
-  .cursor.is-big {
-    width: 78px;
-    height: 78px;
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: #fff;
+    mix-blend-mode: difference; /* white on dark, dark on light */
+    transform: translate3d(-100px, -100px, 0);
+  }
+  .cursor-ring {
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.9);
+    mix-blend-mode: difference;
+    display: grid;
+    place-items: center;
+    transform: translate3d(-100px, -100px, 0);
+    transition: opacity 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .is-hidden { opacity: 0; }
+
+  /* Over a project: a filled "View" circle */
+  .cursor-ring.is-big {
     mix-blend-mode: normal;
     background: #f4f1e9;
+    border-color: transparent;
   }
+  .cursor-dot.is-big { opacity: 0; }
   .cursor-label {
     font-family: var(--sans);
     font-size: 9px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: #141414;
+    white-space: nowrap;
     opacity: 0;
     transition: opacity 0.2s ease;
   }
-  .cursor.is-big .cursor-label { opacity: 1; transition-delay: 0.08s; }
+  .cursor-ring.is-big .cursor-label { opacity: 1; transition-delay: 0.08s; }
 </style>
 
 <style is:global>

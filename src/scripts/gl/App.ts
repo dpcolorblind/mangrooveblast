@@ -71,8 +71,16 @@ export class GLApp {
         this.medias.delete(m);
       }
     }
-    const bound = new Set([...this.medias].map((m) => m.el));
-    document.querySelectorAll<HTMLImageElement>('img[data-gl]').forEach((el) => {
+    // Project page images and videos (.shot) get a plane too, so they ripple on hover.
+    document
+      .querySelectorAll<HTMLImageElement | HTMLVideoElement>(
+        '.project .content img.shot:not([data-gl]), .project .content video.shot:not([data-gl])',
+      )
+      .forEach((el) => {
+        el.dataset.gl = 'shot';
+      });
+    const bound = new Set<Element>([...this.medias].map((m) => m.el));
+    document.querySelectorAll<HTMLImageElement | HTMLVideoElement>('img[data-gl], video[data-gl]').forEach((el) => {
       if (bound.has(el) || el.dataset.glClaimed !== undefined) return;
       this.add(new Media(el));
     });
@@ -98,7 +106,16 @@ export class GLApp {
   /** Which card is under a screen point, and where on it (uv). */
   hitTest(px: number, py: number): { media: Media; u: number; v: number } | null {
     for (const m of this.medias) {
-      if (!m.isCard || !m.mesh.visible || m.uniforms.uWave.value < 0.5) continue;
+      if (!m.hoverable || !m.mesh.visible || m === this.flying) continue;
+      if (!m.isCard || m.uniforms.uWave.value < 0.5) {
+        // Flat plane (project page): a plain rectangle test.
+        const r = m.rect;
+        const y = r.y + m.offsetY;
+        if (px >= r.x && px <= r.x + r.width && py >= y && py <= y + r.height) {
+          return { media: m, u: (px - r.x) / r.width, v: 1 - (py - y) / r.height };
+        }
+        continue;
+      }
       // Walk along the card: find the column under the cursor, then check its top and bottom.
       let prev = this.project(m, 0, 0.5);
       for (let i = 1; i <= SAMPLES; i++) {
@@ -126,7 +143,7 @@ export class GLApp {
       window.dispatchEvent(new CustomEvent('gl:hover', { detail: { link: next?.el.closest('a') ?? null } }));
     }
     for (const m of this.medias) {
-      if (!m.isCard) continue;
+      if (!m.hoverable || m === this.flying) continue;
       const target = config.effects.hoverRipple && m === next ? 1 : 0;
       m.hover += (target - m.hover) * 0.07;
       if (hit && m === next) {

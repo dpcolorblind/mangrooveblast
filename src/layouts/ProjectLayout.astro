@@ -1,0 +1,203 @@
+---
+// Shared frame for every project page (Figma "Project Detail"):
+// fixed left column (Overview, Back to home), and on the right the hero
+// image the card flies into plus the intro line. Everything below that is the page's
+// own content: whatever you put inside <ProjectLayout> in src/pages/work/<slug>.astro.
+//
+// Text (overview, intro) comes from src/data/site.ts.
+import Base from './Base.astro';
+import { projects } from '../data/site';
+
+interface Props {
+  slug: string;
+  /** No case study yet: show the "still cooking" line under the banner instead. */
+  cooking?: boolean;
+}
+const { slug, cooking = false } = Astro.props;
+// The line shown under the banner on projects that are still in progress.
+// Change it here once and every unfinished project page updates.
+const COOKING_TEXT = 'Still cooking';
+const project = projects.find((p) => p.slug === slug);
+if (!project) throw new Error(`No project "${slug}" in src/data/site.ts`);
+---
+
+<Base page="project" title={project.title} description={project.overview}>
+  <article class="project">
+    <!-- Left column: stays in place while the right column scrolls. -->
+    <aside class="side">
+      <div class="side-inner">
+        <section class="block" data-text-lens>
+          <h1 class="ink" data-reveal>Overview</h1>
+          <p class="ink" data-reveal>{project.overview}</p>
+        </section>
+        <a class="back ink-sm" href="/" data-gl-back data-reveal>
+          <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true">
+            <path d="M15 7H1.6M7 1.2 1.2 7 7 12.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Back to home</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Right column -->
+    <div class="content">
+      <!-- The card from the homepage lands here (data-gl-hero). Keep this. -->
+      <div class="hero" style={`--card-bg:${project.color}`}>
+        <img src={project.image} alt={project.title} data-gl="hero" data-gl-hero width="800" height="600" loading="eager" />
+      </div>
+      {project.intro && <p class="intro-text ink" data-reveal>{project.intro}</p>}
+      {
+        cooking && (
+          <p class="cooking ink-sm" data-reveal>
+            <span class="cooking__dot" aria-hidden="true" />
+            {COOKING_TEXT}
+          </p>
+        )
+      }
+
+      <!-- This project's own layout (from src/pages/work/<slug>.astro) -->
+      <slot>
+        <img />
+        <section>
+        </section>
+      </slot>
+    </div>
+  </article>
+
+  <footer class="site-footer" slot="after">
+    <p class="ink-sm">Made in the Philippines © 2026 Ian Mangubat</p>
+  </footer>
+</Base>
+
+<style>
+  /* Figma: left column 458px at x=164, right column 547px at x=730, both from y=166. */
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 458px) minmax(0, 750px);
+    justify-content: space-between;
+    column-gap: clamp(40px, 7.5vw, 108px);
+    padding: 166px var(--pad) 120px;
+  }
+
+  .side { position: relative; }
+  .side-inner {
+    position: sticky;
+    top: 166px;
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+  }
+  .block { display: flex; flex-direction: column; gap: 10px; }
+  h1, h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 39px;
+  }
+  .block p,
+  .intro-text {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    align-self: flex-start;
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.6;
+    text-decoration: none;
+  }
+  .back svg { transition: transform 200ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .back:hover svg { transform: translateX(-4px); }
+  }
+
+  .content { display: flex; flex-direction: column; gap: 50px; min-width: 0; }
+  .hero { aspect-ratio: 547 / 295; background: var(--card-bg); }
+  :global(html.gl-on) .hero { background: transparent; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* "Still cooking" line under the banner, with a small dot that gently pulses. */
+  .cooking {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    align-self: flex-start;
+    margin: -20px 0 0;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .cooking__dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f0a23b;
+  }
+  .cooking__dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: cooking-pulse 2.4s ease-out infinite;
+  }
+  @keyframes cooking-pulse {
+    from { transform: scale(1); opacity: 0.6; }
+    to { transform: scale(3); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cooking__dot::after { animation: none; }
+  }
+
+  /* Building blocks for the project layouts. Use them in src/pages/work/<slug>.astro,
+     or write your own styles there. */
+  .content :global(.row) { display: flex; gap: 20px; }
+  .content :global(.row > *) { flex: 1; min-width: 0; }
+  .content :global(.row > .narrow) { flex: 0 0 37%; }
+  .content :global(.shot) {
+    display: block;
+    width: 100%;
+    height: 334px;
+    object-fit: cover;
+    background: var(--placeholder);
+    transition: background-color 400ms ease;
+  }
+  .content :global(img.shot) { height: auto; }
+  .content :global(.caption) {
+    margin: 10px 0 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 48px;
+      padding-top: 96px;
+    }
+    .side-inner { position: static; }
+    .content :global(.shot) { height: 56vw; max-height: 334px; }
+    .content :global(img.shot) { height: auto; max-height: none; }
+    img {
+      background-image: url("/projects/riseball/Supreme 1.png");
+      width: 100%;
+      height: auto;
+    }
+    html.has-cursor * {
+      height: 500px;
+    }
+    html.has-cursor {
+      height: 500px;
+      width: auto;
+    }
+  }
+</style>

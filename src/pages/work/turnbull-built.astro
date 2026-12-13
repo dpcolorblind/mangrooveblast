@@ -1,0 +1,63 @@
+---
+// Turnbull Built project page. The left column, hero and intro line come from
+// ProjectLayout and src/data/site.ts. Design everything below them here.
+//
+// Put this project's images in /public/projects/turnbull-built/ and use them like:
+//   <img class="shot" src="/projects/turnbull-built/screen-1.jpg" alt="Describe the image" />
+// Building blocks: .row (side by side), .narrow (a narrower item in a row),
+// .shot (an image or a gray placeholder box), .caption (small text under an image).
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+
+// Project videos, in page order.
+const videos = [
+  {
+    file: 'turnbull-built-video-1',
+    label: 'Screen recording of the Turnbull Built homepage: a full-screen photo of a finished home shrinks into the hero carousel as the header slides in',
+  },
+  {
+    file: 'turnbull-built-video-2',
+    label: 'Screen recording of the Multi-Award Winning Builder section, with the HIA award cards lifting on hover',
+  },
+  {
+    file: 'turnbull-built-video-3',
+    label: 'Screen recording scrolling through the full Turnbull Built homepage, down to the call-back request form',
+  },
+];
+---
+
+<ProjectLayout slug="turnbull-built">
+  <!-- Screen recordings of the Turnbull Built homepage, from Desktop/turnbull videos (each converted to a
+       1920x1200, 30fps MP4 with no sound). They play muted on a loop while on screen
+       (src/scripts/project-videos.ts).
+       To add one: put the MP4 + poster in /public/projects/turnbull-built/ and add an entry to `videos` above. -->
+  {
+    videos.map((v) => (
+      <figure class="clip" data-reveal>
+        <video
+          class="shot video"
+          src={`/projects/turnbull-built/${v.file}.mp4`}
+          poster={`/projects/turnbull-built/${v.file}-poster.jpg`}
+          width="1920"
+          height="1200"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label={v.label}
+          data-autoplay
+        />
+      </figure>
+    ))
+  }
+</ProjectLayout>
+
+<style>
+  .clip {
+    margin: 0;
+  }
+  video.shot.video {
+    height: auto;
+    aspect-ratio: 1920 / 1200;
+    object-fit: cover;
+  }
+</style>

@@ -1,4 +1,4 @@
-// One WebGL plane drawn in place of one <img data-gl>.
+// One WebGL plane drawn in place of one <img data-gl> or <video data-gl>.
 import * as THREE from 'three';
 import { config } from './config';
 import { mediaVertex, mediaFragment } from './shaders';
@@ -8,15 +8,42 @@ const textureCache = new Map<string, THREE.Texture>();
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
+// SVGs are vector: draw them onto a canvas big enough for the largest size they're
+// shown at (the project hero, on a retina screen), so they stay sharp in WebGL.
+// Raster images (PNG, JPG) are used as they are.
+const SVG_TEXTURE_WIDTH = 2048;
+
+function isSvg(img: HTMLImageElement) {
+  return /\.svg(\?|#|$)/i.test(img.currentSrc || img.src);
+}
+
+function svgToCanvas(img: HTMLImageElement) {
+  const ratio = (img.naturalHeight || img.height || 3) / (img.naturalWidth || img.width || 4);
+  const canvas = document.createElement('canvas');
+  canvas.width = SVG_TEXTURE_WIDTH;
+  canvas.height = Math.round(SVG_TEXTURE_WIDTH * ratio);
+  canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
 function loadTexture(img: HTMLImageElement): THREE.Texture {
   const key = img.currentSrc || img.src;
   let tex = textureCache.get(key);
   if (tex) return tex;
-  tex = new THREE.Texture(img);
+  const svg = isSvg(img);
+  tex = svg ? new THREE.CanvasTexture(document.createElement('canvas')) : new THREE.Texture(img);
   tex.colorSpace = THREE.NoColorSpace;
-  tex.minFilter = THREE.LinearFilter;
-  tex.generateMipmaps = false;
+  if (svg) {
+    // big texture shown small: mipmaps keep it crisp instead of shimmering
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.anisotropy = 8;
+  } else {
+    tex.minFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+  }
   const ready = () => {
+    if (svg) tex!.image = svgToCanvas(img);
     tex!.needsUpdate = true;
   };
   if (img.complete && img.naturalWidth) ready();
@@ -25,8 +52,31 @@ function loadTexture(img: HTMLImageElement): THREE.Texture {
   return tex;
 }
 
+// Videos: until the first frame has loaded, the plane shows the video's poster image;
+// then it switches to a VideoTexture, which three.js refreshes on every new video frame.
+function posterTexture(video: HTMLVideoElement): THREE.Texture {
+  const img = new Image();
+  const tex = new THREE.Texture(img);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  img.addEventListener('load', () => (tex.needsUpdate = true), { once: true });
+  if (video.poster) img.src = video.poster;
+  return tex;
+}
+
+function videoTexture(video: HTMLVideoElement): THREE.VideoTexture {
+  const tex = new THREE.VideoTexture(video);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  return tex;
+}
+
 export class Media {
-  el: HTMLImageElement;
+  el: HTMLImageElement | HTMLVideoElement;
+  private videoTex: THREE.VideoTexture | null = null;
   mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   /** 'tracked' follows its <img>; 'free' is positioned by hand (during the page transition). */
   mode: 'tracked' | 'free' = 'tracked';
@@ -36,9 +86,14 @@ export class Media {
   hover = 0;
   mouse = new THREE.Vector2(0.5, 0.5);
 
-  constructor(el: HTMLImageElement) {
+  constructor(el: HTMLImageElement | HTMLVideoElement) {
     this.el = el;
-    const tex = loadTexture(el);
+    const video = el instanceof HTMLVideoElement ? el : null;
+    const img = video ? null : (el as HTMLImageElement);
+    const tex = video ? posterTexture(video) : loadTexture(img!);
+    const size = video
+      ? [video.videoWidth || Number(video.getAttribute('width')) || 16, video.videoHeight || Number(video.getAttribute('height')) || 10]
+      : [img!.naturalWidth || img!.width || 1, img!.naturalHeight || img!.height || 1];
     const isCard = el.dataset.gl === 'card';
 
     const material = new THREE.ShaderMaterial({
@@ -60,7 +115,7 @@ export class Media {
         uPulse: { value: 0 },
         uPulseTime: { value: 0 },
         uTexture: { value: tex },
-        uImageSize: { value: new THREE.Vector2(el.naturalWidth || el.width || 1, el.naturalHeight || el.height || 1) },
+        uImageSize: { value: new THREE.Vector2(size[0], size[1]) },
         uAlpha: { value: 1 },
         uMouse: { value: this.mouse },
         uHoverAmt: { value: 0 },
@@ -68,12 +123,23 @@ export class Media {
         uRippleFreq: { value: config.ripple.frequency },
         uRippleSpeed: { value: config.ripple.speed },
         uBulge: { value: config.ripple.bulge },
+        uEdgeWave: { value: config.ripple.edgeWave },
+        uEdgeFreq: { value: config.ripple.edgeFrequency },
+        uEdgeSpeed: { value: config.ripple.edgeSpeed },
       },
     });
-    if (!el.naturalWidth) {
-      el.addEventListener(
+    if (video) {
+      const useVideo = () => {
+        this.videoTex = videoTexture(video);
+        material.uniforms.uTexture.value = this.videoTex;
+        material.uniforms.uImageSize.value.set(video.videoWidth, video.videoHeight);
+      };
+      if (video.readyState >= 2) useVideo();
+      else video.addEventListener('loadeddata', useVideo, { once: true });
+    } else if (!img!.naturalWidth) {
+      img!.addEventListener(
         'load',
-        () => material.uniforms.uImageSize.value.set(el.naturalWidth, el.naturalHeight),
+        () => material.uniforms.uImageSize.value.set(img!.naturalWidth, img!.naturalHeight),
         { once: true },
       );
     }
@@ -88,6 +154,11 @@ export class Media {
 
   get isCard() {
     return this.el.dataset.gl === 'card' && this.mode === 'tracked';
+  }
+
+  /** Any plane that follows its <img> (strip card, project hero, project image) can be hovered. */
+  get hoverable() {
+    return this.mode === 'tracked';
   }
 
   /** Re-attach this plane to another <img> (the project hero after the flight). */
@@ -133,5 +204,6 @@ export class Media {
   dispose() {
     this.mesh.removeFromParent();
     this.mesh.material.dispose();
+    this.videoTex?.dispose();
   }
 }

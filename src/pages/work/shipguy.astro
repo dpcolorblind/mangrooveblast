@@ -1,0 +1,67 @@
+---
+// Shipguy project page. The left column, hero and intro line come from
+// ProjectLayout and src/data/site.ts. Design everything below them here.
+//
+// Put this project's images in /public/projects/shipguy/ and use them like:
+//   <img class="shot" src="/projects/shipguy/screen-1.jpg" alt="Describe the image" />
+// Building blocks: .row (side by side), .narrow (a narrower item in a row),
+// .shot (an image or a gray placeholder box), .caption (small text under an image).
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+
+// Project videos, in page order.
+const videos = [
+  {
+    file: 'shipguy-video-1',
+    label: 'Screen recording of the Shipguy homepage: the logo draws itself in, then the hero runs a live demo of the Find Shipments board',
+  },
+  {
+    file: 'shipguy-video-3',
+    label: 'Screen recording of the Shipguy Dashboard and Message Center section',
+  },
+  {
+    file: 'shipguy-video-2',
+    label: 'Screen recording of the Find Shipments map with animated shipping routes',
+  },
+  {
+    file: 'shipguy-video-4',
+    label: 'Screen recording scrolling through the full Shipguy homepage',
+  },
+];
+---
+
+<ProjectLayout slug="shipguy">
+  <!-- Screen recordings of the live Shipguy homepage, from Desktop/Shipguy Videos (each converted to a
+       1920x1200, 30fps MP4 with no sound). They play muted on a loop while on screen
+       (src/scripts/project-videos.ts).
+       To add one: put the MP4 + poster in /public/projects/shipguy/ and add an entry to `videos` above. -->
+  {
+    videos.map((v) => (
+      <figure class="clip" data-reveal>
+        <video
+          class="shot video"
+          src={`/projects/shipguy/${v.file}.mp4`}
+          poster={`/projects/shipguy/${v.file}-poster.jpg`}
+          width="1920"
+          height="1200"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label={v.label}
+          data-autoplay
+        />
+      </figure>
+    ))
+  }
+</ProjectLayout>
+
+<style>
+  .clip {
+    margin: 0;
+  }
+  video.shot.video {
+    height: auto;
+    aspect-ratio: 1920 / 1200;
+    object-fit: cover;
+  }
+</style>

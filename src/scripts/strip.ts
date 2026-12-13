@@ -14,7 +14,7 @@ export function pauseStrip() {
   current?.pause();
 }
 
-export function initStrip(app: GLApp | null) {
+export function initStrip(app: GLApp | null, focusSlug?: string) {
   current?.destroy();
   current = null;
   const root = document.querySelector<HTMLElement>('[data-strip]');
@@ -41,6 +41,15 @@ export function initStrip(app: GLApp | null) {
   measure();
   // Start where the Figma frame starts: first card slightly off the left edge.
   offset = target = -cards[0].offsetWidth * 0.1625;
+  // Coming back from a project: center that project's card so it can fly back into it,
+  // and hold the drift until the card has landed.
+  if (focusSlug) {
+    const i = cards.findIndex((c) => c.getAttribute('href') === `/work/${focusSlug}/`);
+    if (i >= 0) {
+      offset = target = (window.innerWidth - cards[0].offsetWidth) / 2 - i * step;
+      idle = -config.transition.flightDuration;
+    }
+  }
 
   const place = () => {
     for (let i = 0; i < cards.length; i++) {

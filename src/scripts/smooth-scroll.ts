@@ -20,6 +20,30 @@ export function scrollToTopNow() {
   }
 }
 
+/** Smooth scroll to the top; resolves when it gets there. */
+export function scrollToTopSmooth(): Promise<void> {
+  const y = window.scrollY;
+  if (y < 1) return Promise.resolve();
+  const duration = Math.min(0.6 + y / 3000, 1.3);
+  return new Promise((resolve) => {
+    if (lenis) {
+      lenis.scrollTo(0, {
+        duration,
+        easing: (t: number) => 1 - Math.pow(1 - t, 4),
+        force: true,
+        lock: true,
+        onComplete: () => resolve(),
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const check = () => (window.scrollY < 1 ? resolve() : requestAnimationFrame(check));
+      requestAnimationFrame(check);
+    }
+    // never hang the navigation
+    setTimeout(resolve, duration * 1000 + 400);
+  });
+}
+
 export function scrollVelocity() {
   return lenis ? lenis.velocity : 0;
 }

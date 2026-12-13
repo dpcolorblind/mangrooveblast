@@ -1,0 +1,64 @@
+---
+// Bruce Superfood project page. The left column, hero and intro line come from
+// ProjectLayout and src/data/site.ts. Design everything below them here.
+//
+// Put this project's images in /public/projects/bruce-superfood/ and use them like:
+//   <img class="shot" src="/projects/bruce-superfood/screen-1.jpg" alt="Describe the image" />
+// Building blocks: .row (side by side), .narrow (a narrower item in a row),
+// .shot (an image or a gray placeholder box), .caption (small text under an image).
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+
+// Project videos, in page order.
+const videos = [
+  {
+    file: 'bruce-video-1',
+    label: 'Screen recording of the Bruce Super loader: snack packs circle the logo while the loading line changes, then the hero is revealed',
+  },
+  {
+    file: 'bruce-video-2',
+    height: 1170, // this recording is a little wider than the others
+    label: "Screen recording of the Everyone's Favorites products lifting on hover with the Add to cart button",
+  },
+  {
+    file: 'bruce-video-3',
+    label: 'Screen recording of the Bruce Super homepage, from the loader down through the product shelves, flags and Instagram photos',
+  },
+];
+---
+
+<ProjectLayout slug="bruce-superfood">
+  <!-- Screen recordings of the Bruce Super homepage, from Desktop/bruce-videos (each converted to a
+       1920x1200, 30fps MP4 with no sound). They play muted on a loop while on screen
+       (src/scripts/project-videos.ts).
+       To add one: put the MP4 + poster in /public/projects/bruce-superfood/ and add an entry to `videos` above. -->
+  {
+    videos.map((v) => (
+      <figure class="clip" data-reveal>
+        <video
+          class="shot video"
+          src={`/projects/bruce-superfood/${v.file}.mp4`}
+          poster={`/projects/bruce-superfood/${v.file}-poster.jpg`}
+          width="1920"
+          height={v.height ?? 1200}
+          style={`aspect-ratio: 1920 / ${v.height ?? 1200}`}
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label={v.label}
+          data-autoplay
+        />
+      </figure>
+    ))
+  }
+</ProjectLayout>
+
+<style>
+  .clip {
+    margin: 0;
+  }
+  video.shot.video {
+    height: auto;
+    object-fit: cover;
+  }
+</style>

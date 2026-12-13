@@ -12,6 +12,7 @@
   --toggle: #e9e3e3;
   --toggle-knob: #ffffff;
   --select: #0d99ff; /* Figma selection blue, for the email box */
+  --grid-line: rgb(0 0 0 / 0.08); /* the perspective grid under the homepage strip */
   --pad: 40px;
   --serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --sans: 'Lato', system-ui, sans-serif;
@@ -29,6 +30,7 @@ html[data-theme='dark'] {
   --placeholder: #262626;
   --toggle: #2a2a2a;
   --toggle-knob: #3d3d3d;
+  --grid-line: rgb(255 255 255 / 0.09);
   color-scheme: dark;
 }
 
@@ -91,7 +93,8 @@ main, .site-header, .site-footer { position: relative; z-index: 2; }
 
 /* When WebGL is running, the HTML images are hidden and drawn by the canvas instead.
    Without WebGL (or in the Stacki editor) they show as normal images. */
-html.gl-on img[data-gl] { opacity: 0; }
+html.gl-on img[data-gl],
+html.gl-on video[data-gl] { opacity: 0; }
 
 /* Split text (letters rise in) */
 .split-line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
@@ -113,3 +116,7 @@ html.gl-on img[data-gl] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { transition: none; }
 }
+
+/* Letter lens under the cursor (after jesperlandberg.com/full). scripts/text-lens.ts */
+[data-text-lens] .lens-word { display: inline-block; white-space: nowrap; }
+.lens-ch { display: inline-block; transform-origin: 50% 60%; }

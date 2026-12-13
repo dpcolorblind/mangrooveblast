@@ -1,4 +1,4 @@
-// Light / dark switch. Starts light, remembers each visitor's choice.
+// Light / dark switch. Starts dark (data-theme="dark" in Base.astro), remembers each visitor's choice.
 const root = document.documentElement;
 
 function current() {
