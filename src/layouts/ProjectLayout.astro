@@ -21,7 +21,7 @@ const project = projects.find((p) => p.slug === slug);
 if (!project) throw new Error(`No project "${slug}" in src/data/site.ts`);
 ---
 
-<Base page="project" title={project.title} description={project.overview}>
+<Base page="project" title={project.title} fullTitle={project.metaTitle} description={project.metaDescription}>
   <article class="project">
     <!-- Left column: stays in place while the right column scrolls. -->
     <aside class="side">
@@ -43,7 +43,7 @@ if (!project) throw new Error(`No project "${slug}" in src/data/site.ts`);
     <div class="content">
       <!-- The card from the homepage lands here (data-gl-hero). Keep this. -->
       <div class="hero" style={`--card-bg:${project.color}`}>
-        <img src={project.image} alt={project.title} data-gl="hero" data-gl-hero width="800" height="600" loading="eager" />
+        <img src={project.image} alt={project.alt} data-gl="hero" data-gl-hero width="800" height="600" loading="eager" />
       </div>
       {project.intro && <p class="intro-text ink" data-reveal>{project.intro}</p>}
       {

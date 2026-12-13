@@ -9,11 +9,13 @@ import '../styles/global.css';
 
 interface Props {
   title?: string;
+  /** Full <title>, used as-is (overrides title). */
+  fullTitle?: string;
   description?: string;
   page: 'home' | 'project';
 }
-const { title, description = site.description, page } = Astro.props;
-const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, web designer`;
+const { title, fullTitle, description = site.description, page } = Astro.props;
+const pageTitle = fullTitle ?? (title ? `${title} | ${site.name}` : site.title);
 ---
 
 <!doctype html>
