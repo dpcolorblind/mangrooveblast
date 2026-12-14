@@ -61,6 +61,7 @@ const imageUrl = new URL(image, Astro.site).href;
 
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <!-- Dark mode is the default. Switch to light before the page paints if the
          visitor chose light last time. -->
     <script is:inline>

@@ -7,8 +7,8 @@ export const site = {
   description:
     'Ian Mangubat is a web and graphic designer with 10+ years of experience, building sites with Webflow and AI for clients worldwide.',
   // Link preview image for the homepage (project pages use their own card image).
-  shareImage: '/photos/ian-1.png',
-  shareImageAlt: 'Ian Mangubat, web and graphic designer',
+  shareImage: '/og-image.jpg',
+  shareImageAlt: 'Mangrooveblast, the portfolio of Ian Mangubat, web and graphic designer',
   // Profiles listed in search engines' structured data (sameAs). Add your LinkedIn, Dribbble etc.
   profiles: [] as string[],
   // The two photos that appear when someone hovers "Ian". Replace the files in /public/photos.
