@@ -27,6 +27,11 @@ Astro 7, GSAP, Lenis, three.js (WebGL strip, ripples, page transition), Fraunces
 | riseball | One wide image + a pair: `supreme-1.jpg`, `supreme-2.jpg`, `loaded.jpg` |
 | house-of-plant-lovers, moxie, william, westerdal | `cooking` (no case study yet) |
 
+## 404 page and mini-game
+- Page, styles and all its words (constants at the top): `src/pages/404.astro` (Figma "404", node 192:4)
+- Game speeds, UFO feel, volume (constants at the top), sounds: `src/scripts/lost-page.ts`
+- Uses `page="lost"` in `Base.astro`. Press and hold = beam; the first press drops the 404; catching all three wins.
+
 ## Adding videos to a project page
 1. Convert each .mov to 1920-wide MP4 + poster (command in `../CLAUDE.md`), into `public/projects/<slug>/`.
 2. Add an entry (`file`, `label`) to the `videos` list at the top of the page; copy `legite.astro` as the pattern.
