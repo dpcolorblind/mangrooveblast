@@ -3,7 +3,7 @@ export const site = {
   name: 'Ian Mangubat',
   email: 'mangrooveblast@gmail.com',
   // Homepage <title> and meta description (search results). Project pages set their own below.
-  title: 'Ian Mangubat | Web & UI Designer Using AI',
+  title: 'Ian Mangubat | Web & UI Designer',
   description:
     'Ian Mangubat designs and ships websites with AI. Web and UI designer, 10+ years of fussing over details. Zero slop.',
   // Link preview image for the homepage (project pages use their own card image).
