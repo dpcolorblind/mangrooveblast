@@ -1,4 +1,4 @@
-// "Web Designer" → "Graphic Designer" → "Print Designer", looping.
+// "websites" → "interfaces" → "landing pages", looping.
 // Each change scrambles: random letters settle into the next word from left to right
 // (the same effect as the email label, after nithinaruswamy.com). Letters still
 // scrambling are blurred and come into focus as they settle, while the box eases to
